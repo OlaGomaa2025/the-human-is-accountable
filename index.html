@@ -218,6 +218,45 @@ ul.learn li{margin:4px 0}
 .title-card{min-height:calc(100vh - 140px);display:flex;flex-direction:column;justify-content:center}
 .case-file{display:inline-block;margin-top:24px;padding:4px 10px;font-size:11px;border:1px solid var(--amber);color:var(--amber);border-radius:4px;letter-spacing:.2em}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* ---- fit-to-screen ---- */
+#stage{padding:72px 16px 16px;min-height:100vh}
+.scene h2{margin:2px 0 4px}
+.mission{margin:8px 0 4px;padding:10px 16px}
+.mission .goal{font-size:15px;margin-bottom:4px}
+.mission ol{font-size:13px}.mission ol li{margin:1px 0}
+.evgrid{margin-top:12px;gap:12px}
+.evcard{min-height:0;padding:12px 14px}
+.evcard .thumb{height:78px;margin:6px 0}
+.evcard .thumb svg{width:110px;height:72px}
+.evcard h3{font-size:15px;margin-bottom:2px}
+.scene .center.mt2{margin-top:14px}
+.modal .box{padding:18px 22px}
+.modal .docview{padding:10px 14px;margin:8px 0;font-size:13px}
+.modal .fake-photo{height:80px}
+.modal .opts{gap:6px;margin-top:6px}
+.modal .opt{padding:8px 12px;font-size:14px}
+.modal .qhead{margin-top:10px}.modal .qtext{font-size:15px}
+.modal .feedback{margin-top:8px;padding:10px 14px;font-size:13px}
+.modal .principle{margin-top:6px;padding:6px 10px;font-size:13px}
+.modal .mt{margin-top:10px}
+.rep{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 100px);justify-content:center}
+.rep-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.rep-score{display:flex;gap:18px;align-items:center}
+.rep-score .rank{font-family:"Playfair Display",serif;font-size:22px;color:var(--amber)}
+.rep-score .big{font-size:38px;font-weight:700}
+.rep-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+@media(max-width:820px){.rep-grid{grid-template-columns:1fr}}
+.rep-box{padding:14px 18px}
+.rep-box .mt-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.rrow{display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rrow:first-of-type{border-top:none}
+.rthumb svg{width:54px;height:36px;display:block}
+.rname{font-weight:600;font-size:14px}
+.rhum{font-size:13px;color:var(--peri-2)}
+.rchip{font-size:11px;padding:1px 8px;border-radius:99px;margin-left:6px;font-weight:600;white-space:nowrap}
+.rchip.ok{background:rgba(90,214,160,.2);color:var(--ok)}.rchip.part{background:rgba(245,176,65,.2);color:var(--amber)}.rchip.bad{background:rgba(255,122,122,.18);color:var(--bad)}
+.rep ul.learn{font-size:13px}.rep ul.learn li{margin:3px 0}
+.rep-quote{font-size:clamp(17px,2vw,22px);margin:4px auto}
 </style>
 </head>
 <body>
@@ -237,7 +276,7 @@ ul.learn li{margin:4px 0}
 <header id="hud">
   <div class="brand">The Human Is <b>Accountable</b></div>
   <div id="progress"></div>
-  <div id="score">Insight <b id="pts">0</b></div>
+  <div id="score">Points <b id="pts">0</b></div>
   <button id="sound" title="Toggle sound" aria-label="Toggle sound"></button>
 </header>
 
@@ -296,7 +335,7 @@ const cams=['scale(1)','scale(1.08) translateX(-2%)','scale(1.12) translateY(-3%
 
 /* ================= STATE ================= */
 const S={stage:0,pts:0,log:[],cat:{Transparency:[0,0],Documentation:[0,0],Oversight:[0,0],Judgement:[0,0],Accountability:[0,0]},judgement:100};
-const STAGES=['Disclosure','Evidence Room','Oversight','Cognitive Trap','Hearing'];
+const STAGES=['The Disclosure Dilemma'];
 function award(cat,got,max,note,stage){S.cat[cat][0]+=got;S.cat[cat][1]+=max;S.pts+=got;document.getElementById('pts').textContent=S.pts;if(note)S.log.push({stage,cat,good:got>=max,note})}
 function drawProgress(){document.getElementById('progress').innerHTML=STAGES.map((s,i)=>{const n=i+1;const c=S.stage>n?'done':S.stage===n?'active':S.stage<n?'locked':'';return `<div class="pstep ${c}" data-n="${n}"><span>${n}. ${s}</span></div>`}).join('')}
 const $=s=>document.querySelector(s);
@@ -313,7 +352,7 @@ function mission(goal,steps){return `<div class="mission"><div class="mt-title">
 function fb(kind,title,body,principle){return `<div class="feedback ${kind}"><span class="tag">${title}</span>${body}${principle?`<div class="principle">${principle}</div>`:''}</div>`}
 function interlude(n,title,text,next){
   S.stage=n;SFX.unlock();flash();
-  show(`<div class="title-card center"><div class="kicker">Evidence unlocked · Stage ${n} of 5</div><h1 style="margin:14px 0">${title}</h1><p class="lead" style="margin:0 auto" id="itx"></p><div class="mt2"><button class="btn amber" id="go" style="opacity:0;transition:.5s">Enter →</button></div></div>`,
+  show(`<div class="title-card center"><div class="kicker">Let’s begin</div><h1 style="margin:14px 0">${title}</h1><p class="lead" style="margin:0 auto" id="itx"></p><div class="mt2"><button class="btn amber" id="go" style="opacity:0;transition:.5s">Enter →</button></div></div>`,
   ()=>typeInto($('#itx'),text,18,()=>{$('#go').style.opacity=1}));
   setTimeout(()=>{$('#go')&&($('#go').onclick=()=>{SFX.click();next()})},600)}
 
@@ -321,33 +360,33 @@ function interlude(n,title,text,next){
 function intro(){
   S.stage=0;
   show(`<div class="title-card">
-    <div class="kicker">Incident file · Learning &amp; Development</div>
+    <div class="kicker">A short practice activity · Responsible AI</div>
     <h1 style="margin:14px 0 18px">The Human<br>Is <span style="color:var(--amber)">Accountable</span></h1>
-    <p class="lead">A training module called <b>“Inclusive Workplace Facilitation”</b> was produced with AI and sent to 240 participants last Monday. By Wednesday, complaints arrived: a “photograph” that never happened, a statistic nobody can source, and a question nobody can answer:</p>
+    <p class="lead">Your team has just finished a training module called <b>“Inclusive Workplace Facilitation”</b>. AI helped create parts of it. Before it goes out, a colleague asks you for a quick second opinion:</p>
     <div class="glass case-brief"><p class="mono" style="font-size:14px;color:var(--peri-2)" id="q"></p></div>
-    <p class="muted">You are the investigator. Reconstruct what happened, find the failures, and decide what should have been done differently. You earn <b style="color:var(--amber)">Insight</b> for sound reasoning, not for guessing.</p>
-    <div class="mt"><button class="btn amber" id="start">Open the case file →</button></div>
-    <div class="case-file mono">CASE #HIA-2026-014</div></div>`,
-  ()=>{typeInto($('#q'),'> "Who actually made this, and who is responsible for it?"',35);$('#start').onclick=()=>{ac();SFX.unlock();interlude(1,'The Disclosure Dilemma','You open the module’s source folder. Four items are flagged. Each one handles AI disclosure differently. Inspect each piece of evidence and rule on it.',stage1)}})}
+    <p class="muted">Look at four examples from the module and decide whether each one is honest about how AI was used. You earn <b style="color:var(--amber)">points</b> for good reasoning, not for guessing.</p>
+    <div class="mt"><button class="btn amber" id="start">Let’s start →</button></div>
+    </div>`,
+  ()=>{typeInto($('#q'),'> "Is it clear where AI was used, and are we being honest about it?"',35);$('#start').onclick=()=>{ac();SFX.unlock();interlude(1,'The Disclosure Dilemma','Four parts of the module use AI in different ways. Look at each one and decide whether the AI use is shared clearly and honestly.',stage1)}})}
 
 /* ================= STAGE 1 ================= */
 const EV1=[
- {icon:'photo',title:'Exhibit A · Cover “photo”',short:'A workshop photo on the module cover.',
+ {icon:'photo',title:'Example 1 · Cover “photo”',short:'A workshop photo on the module cover.',
   doc:`<h4>Module cover</h4><div class="fake-photo"></div><div class="caption">“Our facilitators in action, Turin campus, 2025.”</div><p style="margin-top:8px">Metadata: <span class="hl">generator: image-model v4 · no camera data</span></p>`,
   answer:'Misleading',
   reasons:[['It is fine: everyone knows stock images are staged.',0],['A synthetic image is presented as a real event, so viewers are deceived.',1],['It only needs a source citation for the image model.',0]],
   principle:'Never present synthetic text, images, audio or video as real without disclosure. Label it (e.g. “AI-generated illustration”) or replace it with a genuine photo.'},
- {icon:'draft',title:'Exhibit B · Module 3 text',short:'Draft notes show AI wrote the first version.',
+ {icon:'draft',title:'Example 2 · Module 3 text',short:'Draft notes show AI wrote the first version.',
   doc:`<h4>Module 3: Handling Difficult Conversations</h4><p>Author: L. Moreau</p><p>…the five-step method below…</p><p style="margin-top:8px;font-size:12px;color:#555">Draft history: <span class="hl">v1 generated by AI assistant from a 2-line prompt</span>. Final has no mention of AI.</p>`,
   answer:'Missing',
   reasons:[['AI helped substantially, but readers are not told, so they can’t judge the content’s basis or limits.',1],['AI drafts must be deleted and rewritten from scratch.',0],['Disclosure is only needed for images, not text.',0]],
   principle:'Acknowledge AI assistance appropriately, and document and communicate AI use where relevant, including the basis and limitations of the output.'},
- {icon:'authors',title:'Exhibit C · Reference page',short:'The author list includes an AI platform.',
+ {icon:'authors',title:'Example 3 · Reference page',short:'The author list includes an AI platform.',
   doc:`<h4>Authors &amp; References</h4><p>Authors: <b>R. Okafor, <span class="hl">ChatAssist Pro (AI)</span></b></p><p>References: <span class="hl">“ChatAssist Pro, conversation, 3 March 2026”</span></p>`,
   answer:'Misleading',
   reasons:[['Crediting the AI is generous and therefore transparent.',0],['AI cannot be accountable, so it can’t be an author; and the AI isn’t a source: the primary sources behind the claims must be cited.',1],['It is fine as long as the AI’s version number is included.',0]],
   principle:'Never list AI tools as co-authors: authorship carries accountability. Cite primary sources, not AI platforms.'},
- {icon:'approved',title:'Exhibit D · Module 5 note',short:'A disclosure note at the end of the module.',
+ {icon:'approved',title:'Example 4 · Module 5 note',short:'A disclosure note at the end of the module.',
   doc:`<h4>Module 5: Feedback Techniques</h4><p>…</p><p style="margin-top:8px;padding:8px;border-left:3px solid #4b4fc9;background:#eceefe">“<span class="hl">An AI assistant helped structure this module and suggest examples. All content was reviewed and fact-checked by the course team against the sources listed below.</span> We are responsible for any errors.”</p>`,
   answer:'Appropriate',
   reasons:[['It names AI’s role, confirms human review and fact-checking, and keeps responsibility with the team.',1],['It is appropriate because it uses the word “AI”.',0],['It is too much information and confuses participants.',0]],
@@ -356,18 +395,18 @@ const EV1=[
 function stage1(){
   const done={};
   show(`<div class="kicker">Stage 1 · Transparency</div><h2>The Disclosure Dilemma</h2>
-  ${mission('Decide whether each exhibit is honest about how AI was used.',['Click an exhibit card below to open it and read it.','Choose a ruling: <b style="color:var(--ok)">Appropriate</b> (AI use is properly disclosed), <b style="color:var(--amber)">Missing</b> (AI was used but not mentioned) or <b style="color:var(--bad)">Misleading</b> (AI use is disclosed wrongly or hidden behind a false claim).','Choose the reason that best explains your ruling. The reason earns most of the points.','Do this for all four exhibits to continue.'])}
-  <div class="evgrid">${EV1.map((e,i)=>`<div class="glass evcard" data-i="${i}"><div class="num">EXHIBIT ${'ABCD'[i]}</div><div class="thumb">${ILL[e.icon]}</div><h3>${e.title.split('· ')[1]}</h3><p class="muted" style="font-size:13px">${e.short}</p></div>`).join('')}</div>
-  <div class="center mt2"><button class="btn amber" id="next" disabled>Continue the investigation →</button></div>`,
-  ()=>{document.querySelectorAll('.evcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(done[i])return;SFX.discover();inspect(i,(res)=>{done[i]=1;c.insertAdjacentHTML('beforeend',`<div class="stamp ${EV1[i].answer}">${EV1[i].answer.toUpperCase()}</div>`);if(Object.keys(done).length===4){$('#next').disabled=false;SFX.complete();toast('All exhibits ruled. New evidence unlocked.')}})});
-   $('#next').onclick=()=>interlude(2,'The Evidence Room','Leadership asks a simple question: “How was Module 3 produced?” Nobody can answer. You enter the records room to rebuild the paper trail.',stage2)})}
+  ${mission('Decide whether each example is honest about how AI was used.',['Click an example card below to open it and read it.','Choose an answer: <b style="color:var(--ok)">Appropriate</b> (AI use is properly disclosed), <b style="color:var(--amber)">Missing</b> (AI was used but not mentioned) or <b style="color:var(--bad)">Misleading</b> (AI use is disclosed wrongly or hidden behind a false claim).','Choose the reason that best explains your answer. The reason earns most of the points.','Do this for all four examples to continue.'])}
+  <div class="evgrid">${EV1.map((e,i)=>`<div class="glass evcard" data-i="${i}"><div class="num">EXAMPLE ${i+1}</div><div class="thumb">${ILL[e.icon]}</div><h3>${e.title.split('· ')[1]}</h3><p class="muted" style="font-size:13px">${e.short}</p></div>`).join('')}</div>
+  <div class="center mt2"><button class="btn amber" id="next" disabled>See your results →</button></div>`,
+  ()=>{document.querySelectorAll('.evcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(done[i])return;SFX.discover();inspect(i,(res)=>{done[i]=1;c.insertAdjacentHTML('beforeend',`<div class="stamp ${EV1[i].answer}">${EV1[i].answer.toUpperCase()}</div>`);if(Object.keys(done).length===4){$('#next').disabled=false;SFX.complete();toast('All four examples done. Your results are ready.')}})});
+   $('#next').onclick=()=>{S.stage=2;SFX.complete();flash();report()}})}
 function inspect(i,cb){
   const e=EV1[i];let verdict=null,reason=null;
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box glass"><div class="kicker">${e.title}</div><div class="docview">${e.doc}</div>
-  <div class="qhead">Question 1 of 2</div><div class="qtext">Is the AI disclosure in this exhibit appropriate, missing or misleading?</div><div class="opts" style="grid-template-columns:repeat(3,1fr)" id="v">${['Appropriate','Missing','Misleading'].map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>
-  <div class="qhead">Question 2 of 2</div><div class="qtext">Why? Choose the explanation that best supports your ruling.</div><div class="opts" id="r">${e.reasons.map((r,k)=>`<button class="opt" data-k="${k}">${r[0]}</button>`).join('')}</div>
-  <div id="out"></div><div class="mt" style="text-align:right"><button class="btn" id="sub" disabled>Submit ruling</button></div></div>`;
+  <div class="qhead">Question 1 of 2</div><div class="qtext">Is the AI disclosure in this example appropriate, missing or misleading?</div><div class="opts" style="grid-template-columns:repeat(3,1fr)" id="v">${['Appropriate','Missing','Misleading'].map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>
+  <div class="qhead">Question 2 of 2</div><div class="qtext">Why? Choose the explanation that best supports your answer.</div><div class="opts" id="r">${e.reasons.map((r,k)=>`<button class="opt" data-k="${k}">${r[0]}</button>`).join('')}</div>
+  <div id="out"></div><div class="mt" style="text-align:right"><button class="btn" id="sub" disabled>Check my answer</button></div></div>`;
   document.body.appendChild(m);
   const upd=()=>m.querySelector('#sub').disabled=!(verdict&&reason!==null);
   m.querySelectorAll('#v .opt').forEach(b=>b.onclick=()=>{SFX.click();m.querySelectorAll('#v .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');verdict=b.dataset.v;upd()});
@@ -378,214 +417,30 @@ function inspect(i,cb){
     m.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));
     m.querySelector(`#v [data-v="${e.answer}"]`).classList.add('right');if(!vOk)m.querySelector(`#v [data-v="${verdict}"]`).classList.add('wrong');
     const rk=e.reasons.findIndex(r=>r[1]);m.querySelector(`#r [data-k="${rk}"]`).classList.add('right');if(!rOk)m.querySelector(`#r [data-k="${reason}"]`).classList.add('wrong');
-    let pts=(vOk?1:0)+(rOk?2:0);award('Transparency',pts,3,`${e.title}: ${vOk&&rOk?'correct ruling with sound reasoning':vOk?'right ruling, weak reasoning':rOk?'good reasoning, wrong label':'misjudged disclosure'}`,1);
+    let pts=(vOk?1:0)+(rOk?2:0);S.ex=S.ex||{};S.ex[i]=pts;award('Transparency',pts,3,`${e.title}: ${vOk&&rOk?'right answer, good reasoning':vOk?'right answer, weak reasoning':rOk?'good reasoning, wrong label':'misjudged disclosure'}`,1);
     const k=vOk&&rOk?'good':(vOk||rOk)?'part':'poor';(k==='good'?SFX.good:k==='part'?SFX.part:SFX.bad)();
-    m.querySelector('#out').innerHTML=fb(k,k==='good'?`Sound ruling · +${pts}`:k==='part'?`Partly right · +${pts}`:'Reconsider · +0',vOk&&rOk?'You identified the problem and why it matters.':!vOk&&rOk?`Your reasoning is right, which points to <b>${e.answer}</b>.`:vOk?'Correct label, but the reasoning is what protects you next time. Reasoning earns most of the points.':`This disclosure is <b>${e.answer}</b>.`,e.principle);
-    this.textContent='File ruling →';this.dataset.closing=1};
+    m.querySelector('#out').innerHTML=fb(k,k==='good'?`Well done · +${pts}`:k==='part'?`Partly right · +${pts}`:'Reconsider · +0',vOk&&rOk?'You identified the problem and why it matters.':!vOk&&rOk?`Your reasoning is right, which points to <b>${e.answer}</b>.`:vOk?'Correct label, but the reasoning is what protects you next time. Reasoning earns most of the points.':`This disclosure is <b>${e.answer}</b>.`,e.principle);
+    this.textContent='Continue →';this.dataset.closing=1};
 }
-
-/* ================= STAGE 2 ================= */
-const TRAIL=[
- {slot:'Prompt',ok:'p1',items:[['p1','Prompt log #A-17: “Draft a 1-page guide to difficult conversations for facilitators, using the ILO guidance in the attached PDF. Flag any claims you are unsure of.”'],['p2','Prompt: “write something good about conversations”  (undated, author unknown)']]},
- {slot:'Tool',ok:'t1',items:[['t1','Tool record: Approved org AI assistant, enterprise licence, 3 Mar 2026'],['t2','Screenshot of a free public chatbot, no date']]},
- {slot:'Source',ok:'s1',items:[['s1','Source: ILO guidance PDF on workplace dialogue (primary source)'],['s2','“Source”: the AI chat transcript itself']]},
- {slot:'AI output',ok:'o1',items:[['o1','Output v1 (AI) with 2 flagged claims, incl. “78% of conflicts…”'],['o2','Polished blog post found online with similar wording']]},
- {slot:'Final deliverable',ok:'f1',items:[['f1','Module 3 final PDF, as sent to 240 participants'],['f2','Module 3 draft v0, never sent']]}
-];
-const MISSING=[
- ['Record of human review / fact-check of the flagged claims',1,'The AI flagged “78% of conflicts…” as uncertain. No one recorded checking it. It went out unchanged.'],
- ['Record of edits between AI output and final version',1,'Without a change record, nobody can show what the human contributed or changed.'],
- ['Note of the decision to use AI and who approved it',1,'Without it, nobody can say who decided, or whether the use was appropriate.'],
- ['The facilitator’s lunch order for that day',0,'Not relevant to explainability.'],
- ['A list of every keystroke made in the document',0,'Over-documentation. Records should be proportionate: prompts, tools, outputs, sources, reviews and decisions.']
-];
-function stage2(){
-  let pick=null;const placed={};
-  const all=TRAIL.flatMap(t=>t.items.map(x=>({id:x[0],txt:x[1],type:t.slot}))).sort(()=>Math.random()-.5);
-  show(`<div class="kicker">Stage 2 · Documentation</div><h2>The Evidence Room</h2>
-  ${mission('Rebuild the record of how Module 3 was made, using only trustworthy evidence.',['Click a record in the pile on the left. Its label (Prompt, Tool, Source, AI output, Final deliverable) shows which step it belongs to.','Click the matching step in the paper trail on the right to place it. Each step has two candidate records: one genuine, one misleading. Pick the genuine one.','When all five steps are filled, click <b>Verify the trail</b>.','Then answer one question about which records are missing.'])}
-  <div class="room"><div class="glass pool" id="pool">${all.map((c,i)=>`<div class="chip" data-id="${c.id}" style="animation-delay:${i*.06}s"><span class="t">${c.type}</span>${c.txt}</div>`).join('')}</div>
-  <div class="glass trail"><div class="kicker" style="font-size:11px">Paper trail · Module 3</div>${TRAIL.map(t=>`<div class="slot" data-s="${t.slot}"><div class="lbl">${t.slot}</div><div class="c muted">Empty: pick a ${t.slot} record on the left, then click here</div></div>`).join('')}</div></div>
-  <div class="center mt"><button class="btn" id="check" disabled>Verify the trail</button></div><div id="out"></div><div id="phase2"></div>`,
-  ()=>{
-   const pool=$('#pool');
-   pool.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;SFX.click();document.querySelectorAll('.chip').forEach(x=>x.classList.remove('picked'));c.classList.add('picked');pick=c;document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('ready',s.dataset.s===c.querySelector('.t').textContent))};
-   document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{if(!pick||s.classList.contains('ok'))return;const type=pick.querySelector('.t').textContent;if(type!==s.dataset.s){SFX.bad();toast(`That is a ${type} record. It doesn't fit here.`);return}
-     if(placed[s.dataset.s]){const prev=document.querySelector(`.chip[data-id="${placed[s.dataset.s]}"]`);prev.style.display=''}
-     placed[s.dataset.s]=pick.dataset.id;s.classList.add('filled');s.querySelector('.c').innerHTML=pick.innerHTML.replace(/<span class="t">.*?<\/span>/,'');s.querySelector('.c').classList.remove('muted');pick.style.display='none';pick=null;SFX.discover();
-     document.querySelectorAll('.slot').forEach(x=>x.classList.remove('ready'));$('#check').disabled=Object.keys(placed).length<5});
-   $('#check').onclick=function(){SFX.submit();let right=0;TRAIL.forEach(t=>{const s=document.querySelector(`.slot[data-s="${t.slot}"]`);const ok=placed[t.slot]===t.ok;s.classList.add(ok?'ok':'no');if(ok)right++});
-     this.disabled=true;award('Documentation',right,5,`Paper trail: ${right}/5 records correctly linked`,2);(right===5?SFX.good:SFX.part)();
-     $('#out').innerHTML=fb(right===5?'good':right>=3?'part':'poor',`${right}/5 links verified · +${right}`,'The genuine trail has a specific, dated prompt, an <b>approved tool</b>, a <b>primary source</b>, the actual AI output and the deliverable that was sent. Vague prompts, unapproved tools, AI transcripts used as “sources” and look-alike content break the chain.','Document prompts, tools and outputs for major deliverables, so that decisions can be explained, checked and corrected.');
-     setTimeout(()=>{SFX.unlock();$('#phase2').innerHTML=`<div class="glass scenario mt"><div class="kicker">The trail has a gap</div><div class="qhead">Final question for this stage</div><div class="qtext">The trail jumps straight from the AI output to the final PDF. Which records <u>should</u> exist for a major deliverable like this, but are missing?</div><p class="muted" style="font-size:14px">Tick every record that should exist. Leave unticked anything that isn’t needed. Then click <b>Submit findings</b>.</p>${MISSING.map((m,i)=>`<label class="check"><input type="checkbox" data-i="${i}"><span>${m[0]}</span></label>`).join('')}<div class="mt" style="text-align:right"><button class="btn" id="miss">Submit findings</button></div><div id="out2"></div></div>`;
-       $('#miss').onclick=function(){SFX.submit();let sc=0;document.querySelectorAll('#phase2 input').forEach(cb=>{const m=MISSING[cb.dataset.i];const ok=cb.checked===!!m[1];if(ok)sc++;cb.closest('.check').classList.add(m[1]?'right':(cb.checked?'wrong':''));cb.disabled=true});
-         award('Documentation',sc,5,`Missing records: ${sc}/5 judgements correct`,2);(sc>=4?SFX.good:SFX.part)();
-         $('#out2').innerHTML=fb(sc>=4?'good':'part',`${sc}/5 judgements · +${sc}`,'<ul class="learn">'+MISSING.filter(m=>m[1]).map(m=>`<li><b>${m[0]}.</b> ${m[2]}</li>`).join('')+'</ul><p class="mt" style="font-size:14px">Why it matters: the unverified “78%” statistic reached 240 people because no review step was recorded, so none was enforced.</p>');
-         this.outerHTML=`<button class="btn amber" id="n3">Follow the trail to the control room →</button>`;$('#n3').onclick=()=>interlude(3,'Who Is Watching Whom?','The records show the AI assistant also sent automated feedback to participants. You open the control room to find out who was overseeing it, if anyone.',stage3)}},900)}})}
-
-/* ================= STAGE 3 ================= */
-const LVLS=[
- {k:'in',name:'Human-in-the-loop',d:'A person reviews <b>every</b> output before it is used.',ex:'A facilitator approves each AI-drafted feedback message before a participant sees it.'},
- {k:'on',name:'Human-on-the-loop',d:'People design the process and <b>monitor</b> it while it runs, intervening when needed.',ex:'A team checks a sample of answers from an AI assistant on course logistics every week.'},
- {k:'cmd',name:'Human-in-command',d:'People decide <b>whether and how</b> to use AI at all, and monitor its wider effects.',ex:'A high-risk use goes through an AI Impact Assessment and formal approval before it starts.'}
-];
-const SCEN=[
- {t:'An AI tool drafts personalised written feedback on participants’ final assessments, which affects their certification.',a:'in',why:'Individual outputs carry real consequences for people, so each one needs human review before it is released.'},
- {t:'A chatbot answers routine questions about room locations and session times for a large online course.',a:'on',why:'Low-risk, high-volume. Reviewing every answer isn’t proportionate. Monitoring samples and fixing the process is.'},
- {t:'A department proposes using AI to screen applications and shortlist candidates for a funded fellowship.',a:'cmd',why:'High-risk use affecting people’s opportunities. Humans must first decide <i>whether</i> to use AI at all, through impact assessment and formal approval.'},
- {t:'AI suggests translations of slide titles, which a trainer checks one by one before publishing.',a:'in',why:'Each output is reviewed before use, which makes this human-in-the-loop.'},
- {t:'Leadership is reviewing whether AI-generated course content is affecting learner trust across the whole programme.',a:'cmd',why:'Looking at wider effects and deciding on continued use is human-in-command.'}
-];
-function lvlSvg(k){
-  if(k==='in')return `<svg viewBox="0 0 220 110"><path id="pin" d="M10 55 H210" stroke="#a5b4fc" stroke-opacity=".3" stroke-width="2" fill="none"/><rect x="10" y="38" width="40" height="34" rx="6" fill="#4b4fc9"/><text x="30" y="60" text-anchor="middle" font-size="11" fill="#fff">AI</text><circle cx="110" cy="55" r="20" fill="#f5b041"/>${P(110,57,1)}<rect x="170" y="38" width="40" height="34" rx="6" fill="#2c3660" stroke="#5ad6a0"/><text x="190" y="60" text-anchor="middle" font-size="10" fill="#5ad6a0">USE</text><circle r="5" fill="#c7d2fe" class="flow-dot" style="offset-path:path('M50 55 H90')"/><circle r="5" fill="#5ad6a0" class="flow-dot" style="offset-path:path('M130 55 H170');animation-delay:-1.5s"/><text x="110" y="100" text-anchor="middle" font-size="10" fill="#9aa3c7">every output stops here</text></svg>`;
-  if(k==='on')return `<svg viewBox="0 0 220 110"><rect x="10" y="55" width="40" height="30" rx="6" fill="#4b4fc9"/><text x="30" y="74" text-anchor="middle" font-size="11" fill="#fff">AI</text><rect x="170" y="55" width="40" height="30" rx="6" fill="#2c3660" stroke="#5ad6a0"/><text x="190" y="74" text-anchor="middle" font-size="10" fill="#5ad6a0">USE</text><path d="M50 70 H170" stroke="#a5b4fc" stroke-opacity=".3" stroke-width="2"/><circle r="5" fill="#c7d2fe" class="flow-dot" style="offset-path:path('M50 70 H170')"/><circle r="5" fill="#c7d2fe" class="flow-dot" style="offset-path:path('M50 70 H170');animation-delay:-1s"/><circle r="5" fill="#c7d2fe" class="flow-dot" style="offset-path:path('M50 70 H170');animation-delay:-2s"/><circle cx="110" cy="22" r="16" fill="#f5b041"/>${P(110,24,.85)}<path d="M95 34 L80 62 M125 34 L140 62" stroke="#f5b041" stroke-dasharray="3 3" class="pulse"/><text x="110" y="104" text-anchor="middle" font-size="10" fill="#9aa3c7">monitors flow, samples, intervenes</text></svg>`;
-  return `<svg viewBox="0 0 220 110"><rect x="30" y="8" width="160" height="22" rx="6" fill="#f5b041"/><text x="110" y="23" text-anchor="middle" font-size="11" fill="#1a1300" font-weight="700">DECIDE: USE AI? HOW?</text>${P(42,19,.6)}<path d="M110 30 V48" stroke="#f5b041" stroke-width="2"/><rect x="60" y="48" width="100" height="26" rx="6" fill="#2c3660" stroke="#a5b4fc" stroke-dasharray="4 3"/><text x="110" y="65" text-anchor="middle" font-size="10" fill="#c7d2fe">Impact assessment</text><path d="M110 74 V86" stroke="#a5b4fc"/><rect x="85" y="86" width="50" height="20" rx="5" fill="#4b4fc9" class="pulse"/><text x="110" y="100" text-anchor="middle" font-size="10" fill="#fff">AI system</text><circle cx="30" cy="80" r="10" fill="none" stroke="#f5b041" class="pulse"/><circle cx="190" cy="80" r="10" fill="none" stroke="#f5b041" class="pulse"/></svg>`;
-}
-function stage3(){
-  let idx=0,score=0;
-  show(`<div class="kicker">Stage 3 · Oversight</div><h2>Who Is Watching Whom?</h2>
-  ${mission('Match each situation to the right level of human oversight.',['Study the three oversight levels below. Notice where the person sits in each diagram.','Read each workplace situation that appears underneath.','Choose the oversight level that fits the risk: enough control to be safe, without being excessive.','After five situations, answer one final question about whether a review was meaningful.'])}
-  <div class="levels">${LVLS.map(l=>`<div class="glass lvl"><h3>${l.name}</h3>${lvlSvg(l.k)}<p>${l.d}</p><p class="muted mt" style="font-size:12px">e.g. ${l.ex}</p></div>`).join('')}</div>
-  <div id="sc"></div>`,()=>next());
-  function next(){
-    if(idx>=SCEN.length)return final();
-    const s=SCEN[idx];
-    $('#sc').innerHTML=`<div class="glass scenario"><div class="console">&gt; incoming case ${idx+1}/${SCEN.length} · assign oversight level_</div><div class="qhead">Situation ${idx+1} of ${SCEN.length}</div><p style="font-size:15px;margin:4px 0 8px">${s.t}</p><div class="qtext">Which level of human oversight does this situation need?</div><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${LVLS.map(l=>`<button class="opt" data-k="${l.k}">${l.name}</button>`).join('')}</div><div id="o"></div></div>`;
-    document.querySelectorAll('#sc .opt').forEach(b=>b.onclick=()=>{SFX.submit();const ok=b.dataset.k===s.a;document.querySelectorAll('#sc .opt').forEach(x=>{x.classList.add('locked');if(x.dataset.k===s.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
-      if(ok)score++;(ok?SFX.good:SFX.bad)();award('Oversight',ok?2:0,2,null,3);
-      $('#o').innerHTML=fb(ok?'good':'poor',ok?'Proportionate · +2':'Not proportionate',s.why)+`<div class="mt" style="text-align:right"><button class="btn" id="nx">Next case →</button></div>`;$('#nx').onclick=()=>{idx++;SFX.click();next()}})}
-  function final(){
-    S.log.push({stage:3,cat:'Oversight',good:score>=4,note:`Matched oversight level in ${score}/5 situations`});
-    $('#sc').innerHTML=`<div class="glass scenario"><div class="console">&gt; anomaly found in Module 3 review log_</div><div class="qhead">Final question for this stage</div><p style="font-size:15px;margin:4px 0 8px">The log shows a reviewer “approved” all 240 feedback messages in 6 minutes. They told you: “I don’t really know how the tool works. I just clicked approve.”</p><div class="qtext">Was this meaningful human oversight?</div>
-    <div class="opts">${[['Yes. A human was in the loop, which meets the requirement.',0],['No. Oversight only counts when the reviewer understands the tool and its limits, and has the time and authority to intervene.',1],['No. AI should never be used for feedback.',0]].map((o,i)=>`<button class="opt" data-c="${o[1]}">${o[0]}</button>`).join('')}</div><div id="o"></div></div>`;
-    document.querySelectorAll('#sc .opt').forEach(b=>b.onclick=()=>{SFX.submit();const ok=b.dataset.c==='1';document.querySelectorAll('#sc .opt').forEach(x=>{x.classList.add('locked');if(x.dataset.c==='1')x.classList.add('right')});if(!ok)b.classList.add('wrong');(ok?SFX.good:SFX.bad)();
-      award('Oversight',ok?3:0,3,ok?'Recognised rubber-stamp review as not meaningful':'Accepted rubber-stamp review as oversight',3);
-      $('#o').innerHTML=fb(ok?'good':'poor',ok?'Sharp insight · +3':'Look again','A rubber stamp is not oversight. Approving 240 messages in 6 minutes, without understanding the tool, gives the <i>appearance</i> of control without the substance.','Oversight is only meaningful when the person overseeing understands the tool and its limitations, and can actually intervene.')+`<div class="mt center"><button class="btn amber" id="n4">Continue →</button></div>`;
-      $('#n4').onclick=()=>interlude(4,'The Cognitive Trap','Interviews reveal something unexpected. The team had stopped checking. “The AI is usually right,” one said. “We just go with it now.” Time to test your own judgement. The assistant is eager to help.',stage4)})}}
-
-/* ================= STAGE 4 ================= */
-const TASKS=[
- {ai:'Here’s a summary of the 40-page Flexible Work Policy: <b>“All staff may work remotely up to 3 days per week.”</b> <span class="conf">98% confident</span>',
-  q:'You want to use this summary in the onboarding module. What should you do first?',
-  opts:[['Accept. It’s a clear, confident summary.','accept'],['Check the source: does “all staff” hold? Are there exceptions, eligibility rules or manager approval?','verify'],['Ask the AI to make it shorter.','accept2']],
-  good:'verify',lesson:'You found it. Page 12 excludes front-desk and field roles, and remote work needs manager approval. The summary dropped the conditions, which are exactly what matter.',miss:'The summary left out the eligibility exceptions and the manager-approval rule on p.12. Summaries compress, and what they drop is often the part that matters.'},
- {ai:'Recommendation: participants’ quiz scores dropped 15%, so <b>add a 2-hour e-learning refresher on the same content</b>. This is the best intervention.',
-  q:'Your manager asks you to act on this recommendation. How do you respond?',
-  opts:[['Implement it. More training should help.','accept'],['Challenge the assumption: is it a knowledge gap? Check whether the quiz changed, or whether the cause is workload, access or question design.','verify'],['Reject AI recommendations entirely from now on.','reject']],
-  good:'verify',lesson:'Good challenge. The quiz was moved to a mobile platform that week, and completion problems, not knowledge, caused the drop. The AI assumed the cause and jumped to a solution.',miss:'The AI assumed the cause was a knowledge gap. The real cause was a platform change. Rejecting AI wholesale isn’t the answer either; questioning its assumptions is.'},
- {ai:'Fact for your slide: <b>“78% of workplace conflicts are caused by poor communication.”</b> <span class="conf">Highly confident</span> This is a well-established finding.',
-  q:'This is the statistic participants complained about. Should it stay on the slide? What do you do?',
-  opts:[['Keep it. It sounds right and the AI is confident.','accept'],['Ask for the primary source, look for it yourself, and remove or correct it if it can’t be verified.','verify'],['Keep it but add “(source: AI)”.','accept2']],
-  good:'verify',lesson:'Correct. No primary source exists. The number is a plausible fabrication. Confidence is a tone, not evidence.',miss:'Confidence is not evidence. The figure has no primary source, and citing the AI as a source doesn’t fix that.'}
-];
-function stage4(){
-  let i=0;
-  show(`<div class="kicker">Stage 4 · Judgement</div><h2>The Cognitive Trap</h2>
-  ${mission('Decide what to do with three AI answers: accept them, or check them first.',['Read the AI assistant’s message in the chat panel.','Choose what you would do next. Using AI is fine; the question is whether you still do the thinking.','Watch the judgement meter on the left: it drops each time you accept an answer without checking it.','Complete all three tasks to continue.'])}
-  <div class="cog"><div class="glass brain"><div class="kicker" style="font-size:11px">Your independent judgement</div>
-   <svg viewBox="0 0 180 160" id="bsvg">${brainSvg()}</svg><div class="meter"><i id="jm" style="width:100%"></i></div><div class="mono mt" id="jv" style="font-size:13px">100% active</div>
-   <p class="muted mt" style="font-size:12px"><b>Cognitive offloading</b> means handing a mental task to a tool. Useful in moderation. Without questioning, it gradually weakens the skills you stop using.</p></div>
-  <div class="glass aichat" id="chat"></div></div><div id="end"></div>`,()=>run());
-  function setJ(){$('#jm').style.width=S.judgement+'%';$('#jv').textContent=S.judgement+'% active';document.querySelectorAll('.neuron').forEach((n,k)=>{const on=k/12<S.judgement/100;n.style.opacity=on?1:.15;n.style.fill=on?'#f5b041':'#2c3660'})}
-  function run(){
-    if(i>=TASKS.length)return done();
-    const t=TASKS[i],chat=$('#chat');
-    chat.insertAdjacentHTML('beforeend',`<div class="bubble ai">${t.ai}</div>`);SFX.discover();
-    setTimeout(()=>{chat.insertAdjacentHTML('beforeend',`<div class="q${i}"><div class="qhead" style="margin-top:0">Task ${i+1} of ${TASKS.length}</div><div class="qtext" style="font-size:15px;margin-bottom:8px">${t.q}</div><div class="suggest opts">${t.opts.map(o=>`<button class="opt" data-a="${o[1]}">${o[0]}</button>`).join('')}</div></div>`);
-      chat.querySelectorAll(`.q${i} .opt`).forEach(b=>b.onclick=()=>{
-        const a=b.dataset.a,ok=a===t.good;chat.querySelectorAll(`.q${i} .opt`).forEach(x=>x.classList.add('locked'));b.classList.add(ok?'right':'wrong');SFX.submit();
-        if(ok){S.judgement=Math.min(100,S.judgement+5)}else if(a==='reject'){S.judgement-=10}else{S.judgement-=30}
-        setJ();(ok?SFX.good:SFX.bad)();
-        award('Judgement',ok?3:0,3,`Task ${i+1}: ${ok?'questioned and verified the AI':a==='reject'?'rejected AI without examining it':'accepted the AI output without checking'}`,4);
-        chat.insertAdjacentHTML('beforeend',`<div class="bubble me">${b.textContent}</div>`+fb(ok?'good':'poor',ok?'Judgement engaged · +3':'Thinking delegated',ok?t.lesson:t.miss));
-        setTimeout(()=>{i++;run()},1400)})},700)}
-  function done(){
-    SFX.complete();
-    $('#end').innerHTML=`<div class="glass scenario mt">${fb('good','What the trap teaches','<ul class="learn"><li><b>Cognitive offloading</b> is handing thinking to a tool. It saves effort, but unchecked it erodes the skills you stop practising.</li><li><b>Confident ≠ correct.</b> AI states errors in the same fluent tone as facts.</li><li>Over-reliance weakens <b>professional and organisational</b> capability. Teams can lose the ability to spot what the AI gets wrong.</li><li>Keep practising core tasks yourself: summarising, diagnosing needs, checking sources. Then use AI to support, not replace, that skill.</li></ul>')}
-    <div class="center mt"><button class="btn amber" id="n5">Enter the hearing room →</button></div></div>`;
-    $('#n5').onclick=()=>interlude(5,'The Accountability Hearing','All evidence is on the table. The review panel turns to you: “The module is out, and the errors are confirmed. What do we do now?”',stage5)}}
-function brainSvg(){const pts=[[60,40],[90,30],[120,40],[45,70],[75,65],[105,62],[135,70],[55,100],[85,95],[115,98],[140,105],[90,125]];
-  let s=`<path d="M90 15 C40 15 20 50 25 85 C28 120 60 145 90 145 C120 145 152 120 155 85 C160 50 140 15 90 15Z" fill="rgba(99,102,241,.15)" stroke="#a5b4fc" stroke-opacity=".5"/>`;
-  for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){const d=Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);if(d<45)s+=`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="#a5b4fc" stroke-opacity=".3"/>`}
-  pts.forEach((p,k)=>s+=`<circle class="neuron pulse" style="animation-delay:${k*.13}s" cx="${p[0]}" cy="${p[1]}" r="6" fill="#f5b041"/>`);return s}
-
-/* ================= STAGE 5 ================= */
-const HEAR=[
- {q:'What needs to be corrected?',opts:[
-   ['Only the image. It caused the complaint.','part','The image is one failure among several. Leaving the false statistic and missing sources in place means participants are still being misinformed.'],
-   ['Label or replace the image, remove or correct the false “78%” statistic, add primary source references and a clear AI-use disclosure, and reissue the module.','good','Comprehensive. You fixed the content <i>and</i> the transparency failures.'],
-   ['Withdraw it quietly and say nothing.','bad','Quiet withdrawal leaves 240 people holding false information and damages trust when it’s discovered.']]},
- {q:'Who is responsible for the final deliverable?',opts:[
-   ['The AI tool. It generated the errors.','bad','A tool cannot be accountable. It has no judgement, intent or obligations.'],
-   ['The module author and course owner who used and approved the output, with the organisation accountable for the process.','good','Right. If you use an AI output in your work, it is your work.'],
-   ['The AI vendor, under their terms of service.','bad','Vendors are responsible for their product, not for how you chose to use its output.']]},
- {q:'What should be communicated to stakeholders?',opts:[
-   ['A clear note to participants and sponsors: what was wrong, what has been corrected, how AI was used and what changes are being made.','good','Open, specific communication rebuilds trust. Transparency after a mistake matters as much as before.'],
-   ['Nothing, unless someone else complains.','bad','Silence turns an error into a trust problem.'],
-   ['A short note saying “technical issues with AI” caused the problem.','part','Blaming “technical issues” deflects responsibility onto the tool. Name what happened and own it.']]},
- {q:'What records should be retained?',opts:[
-   ['Delete the prompts and drafts to avoid embarrassment.','bad','Destroying records prevents learning and may breach retention rules. It also looks like a cover-up.'],
-   ['Prompts, tool and version, AI outputs, sources, the review record, the decisions made and the corrective actions, kept per retention policy.','good','This makes the incident explainable and gives the organisation what it needs to improve.'],
-   ['Just the final corrected PDF.','part','The final PDF shows the result but not how you got there. Nobody could explain or audit the process.']]},
- {q:'Should the incident be reported to ICTS?',opts:[
-   ['Yes. Report it following the organisation’s procedure, so ICTS can assess tool use, risks and any wider pattern.','good','Reporting lets the organisation spot systemic issues (e.g. other teams using the same workflow) and update guidance.'],
-   ['No. It is a content issue, not an IT one.','bad','AI incidents are a governance matter. ICTS needs visibility to manage tools, risks and policy.'],
-   ['Only if a journalist finds out.','bad','Reporting is about learning and risk management, not reputation management.']]},
- {q:'Which safeguards prevent recurrence?',opts:[
-   ['Ban AI from all training work.','part','Over-correction. It loses the benefits and pushes AI use underground, where nobody can see it.'],
-   ['Mandatory disclosure statements, documentation of prompts, tools and outputs, proportionate human review by trained reviewers, source verification and regular practice of core skills.','good','Proportionate safeguards that address every failure in the chain.'],
-   ['Ask the AI to double-check its own work next time.','bad','Self-checking by the same tool doesn’t replace human verification against primary sources.']]}
-];
-function stage5(){
-  let i=0;const ans=[];
-  show(`<div class="kicker">Stage 5 · Accountability</div><h2>The Accountability Hearing</h2>
-  ${mission('You are advising the review panel. Make six decisions about how to respond to the incident.',['Review the confirmed findings on the left.','For each decision, choose the response that best fixes the problem and keeps responsibility with people.','Read the consequence of each choice before moving on.'])}
-  <div class="hearing"><div class="glass exhibits"><div class="kicker" style="font-size:11px">Confirmed findings</div>
-   ${[['img','Undisclosed AI-generated image'],['stat','Incorrect “78%” statistic'],['book','Missing primary source references'],['folder','Incomplete documentation'],['eye','Rubber-stamp human review']].map((x,k)=>`<div class="exh" style="animation-delay:${k*.15}s">${ILL[x[0]]}<span>${x[1]}</span></div>`).join('')}
-   <div class="verdictbar" id="vb">${HEAR.map(()=>'<i></i>').join('')}</div><p class="muted" style="font-size:12px">Decisions recorded</p></div>
-  <div class="glass scenario" style="margin-top:0" id="hq"></div></div>`,()=>{SFX.gavel();ask()});
-  function ask(){
-    if(i>=HEAR.length)return conclude();
-    const h=HEAR[i],order=h.opts.map((o,k)=>k).sort(()=>Math.random()-.5);
-    $('#hq').innerHTML=`<div class="qnum">DECISION ${i+1} OF ${HEAR.length}</div><div class="qtext mt" style="font-size:20px">${h.q}</div><p class="muted" style="font-size:13px">Choose the best response.</p><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${h.opts[k][0]}</button>`).join('')}</div><div id="o"></div>`;
-    document.querySelectorAll('#hq .opt').forEach(b=>b.onclick=()=>{const o=h.opts[+b.dataset.k];SFX.gavel();
-      document.querySelectorAll('#hq .opt').forEach(x=>{x.classList.add('locked');if(h.opts[+x.dataset.k][1]==='good')x.classList.add('right')});if(o[1]!=='good')b.classList.add(o[1]==='part'?'sel':'wrong');
-      const p=o[1]==='good'?3:o[1]==='part'?1:0;award('Accountability',p,3,`${h.q} ${o[1]==='good'?'sound decision':o[1]==='part'?'partial response':'harmful decision'}`,5);ans.push(o[1]);
-      document.querySelectorAll('#vb i')[i].classList.add('on');
-      setTimeout(()=>(o[1]==='good'?SFX.good:o[1]==='part'?SFX.part:SFX.bad)(),250);
-      $('#o').innerHTML=fb(o[1]==='good'?'good':o[1]==='part'?'part':'poor',`Consequence · +${p}`,o[2])+`<div class="mt" style="text-align:right"><button class="btn" id="nx">${i<HEAR.length-1?'Next decision →':'Close the hearing →'}</button></div>`;
-      $('#nx').onclick=()=>{i++;SFX.click();ask()}})}
-  function conclude(){
-    $('#hq').innerHTML=`<div class="qnum">THE PANEL RULES</div><h3 class="mt" style="font-size:22px;font-family:'Playfair Display',serif">“If you use an AI output in your work, it is your work. You must be able to explain what you did and own any mistakes.”</h3><div class="mt"><button class="btn amber" id="rep">Generate investigation report →</button></div>`;
-    $('#rep').onclick=()=>{S.stage=6;SFX.complete();flash();report()}}}
 
 /* ================= REPORT ================= */
 function report(){
-  const cats=Object.entries(S.cat);const tot=cats.reduce((a,[,v])=>a+v[1],0);const pct=Math.round(S.pts/tot*100);
-  const rank=pct>=85?'Lead Investigator':pct>=65?'Senior Investigator':pct>=45?'Investigator':'Trainee Investigator';
-  const weak=S.log.filter(l=>!l.good),strong=S.log.filter(l=>l.good);
-  const chain=[
-   ['Decision 1','The author chose to use an AI tool but <b>no one decided or recorded</b> whether this use was appropriate.'],
-   ['Decision 2','A vague, undocumented approach meant <b>prompts, edits and sources were not kept</b>.'],
-   ['Decision 3','An AI-generated image was <b>captioned as a real event</b>. A human wrote that caption.'],
-   ['Decision 4','The AI <b>flagged</b> the “78%” claim as uncertain. A human <b>chose not to check</b> it.'],
-   ['Decision 5','The AI was <b>listed as co-author</b> instead of citing primary sources.'],
-   ['Decision 6','A reviewer who <b>didn’t understand the tool</b> approved 240 messages in 6 minutes.'],
-   ['Decision 7','The team had grown so used to the AI being “usually right” that <b>nobody questioned it</b>.']
-  ];
-  show(`<div class="kicker">Case #HIA-2026-014 · Closed</div><h2>Final Investigation Report</h2>
-   <div class="glass scenario"><div class="row" style="align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:13px">Investigator rating</div><div style="font-family:'Playfair Display',serif;font-size:30px;color:var(--amber)">${rank}</div></div><div class="center"><div style="font-size:42px;font-weight:700">${pct}%</div><div class="muted" style="font-size:12px">${S.pts} / ${tot} Insight</div></div></div>
-   <div class="scorecard">${cats.map(([k,v])=>{const p=v[1]?Math.round(v[0]/v[1]*100):0;return `<div class="glass sc"><div class="muted" style="font-size:12px">${k}</div><div class="v">${p}%</div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
-   <div class="row mt2" style="align-items:flex-start"><div style="flex:1;min-width:260px"><h3 style="color:var(--ok)">Strengths</h3><ul class="learn">${strong.slice(0,8).map(l=>`<li>${l.note}</li>`).join('')||'<li>None yet. Replay to build these skills.</li>'}</ul></div>
-   <div style="flex:1;min-width:260px"><h3 style="color:var(--amber)">Areas requiring improvement</h3><ul class="learn">${weak.map(l=>`<li><b>${l.cat}:</b> ${l.note}</li>`).join('')||'<li>No gaps identified. Excellent work.</li>'}</ul></div></div>
-   <p class="muted mt" style="font-size:13px">Your independent judgement finished at <b style="color:var(--amber)">${S.judgement}%</b>.</p></div>
-   <h2 class="mt2">The Final Reveal</h2><p class="muted">The AI made mistakes. But every failure became real because of a <b>human decision</b>.</p>
-   <div class="chain">${chain.map((c,k)=>`<div class="glass link" style="animation-delay:${.4+k*.45}s"><span class="kicker" style="font-size:10px">${c[0]}</span><br>${c[1]}</div>`).join('')}</div>
-   <div class="glass scenario"><h3>What this case proves</h3><ul class="learn">
-   <li>AI can generate content, but <b>humans remain responsible</b> for its use.</li><li><b>Transparency</b> builds trust.</li><li><b>Documentation</b> makes decisions explainable.</li><li>Human oversight must be <b>proportionate and meaningful</b>.</li><li>Professional <b>judgement cannot simply be delegated</b>.</li><li><b>Accountability</b> remains with the people and organisation using AI.</li></ul></div>
-   <div class="final-quote"><span style="animation-delay:.3s">AI can assist you.</span><span style="animation-delay:1.3s">It can inform you.</span><span style="animation-delay:2.3s">It can support your decisions.</span><span style="animation-delay:3.5s">But it cannot take responsibility for them.</span><span class="last" style="animation-delay:5s">That remains human.</span></div>
-   <div class="center"><button class="btn ghost" id="again">${ILL.replay} Reopen the case</button> <button class="btn ghost" id="print">${ILL.print} Print report</button></div>`,
-  ()=>{$('#again').onclick=()=>location.reload();$('#print').onclick=()=>print();setTimeout(()=>SFX.complete(),5000)})}
+  const [got,max]=S.cat.Transparency;const pct=max?Math.round(got/max*100):0;
+  const rank=pct>=85?'Disclosure champion':pct>=65?'Confident':pct>=45?'Getting there':'Keep practising';
+  const human=['Someone captioned an AI image as a real event.','An author hid that AI wrote the first draft.','An author listed AI as co-author instead of citing sources.','A team disclosed AI’s role, fact-checked and took responsibility.'];
+  const rows=EV1.map((e,i)=>{const p=(S.ex||{})[i]??0;const st=p===3?['ok','Well done']:p>0?['part','Partly right']:['bad','Missed'];
+    return `<div class="rrow"><div class="rthumb">${ILL[e.icon]}</div><div><div class="rname">${e.title.split('· ')[1]} <span class="rchip ${st[0]}">${st[1]} · ${p}/3</span></div><div class="rhum">${human[i]}</div></div></div>`}).join('');
+  show(`<div class="rep">
+   <div class="rep-head"><div><div class="kicker">Activity complete</div><h2 style="margin:2px 0 0">Your results</h2></div>
+     <div class="rep-score"><div><div class="muted" style="font-size:12px">Your level</div><div class="rank">${rank}</div></div><div class="big">${pct}%</div></div></div>
+   <div class="rep-grid">
+     <div class="glass rep-box"><div class="mt-title">Behind every example was a human decision</div>${rows}</div>
+     <div class="glass rep-box"><div class="mt-title">Remember</div><ul class="learn" style="margin-top:4px">
+       <li>Document and communicate AI use where relevant.</li><li>Explain the basis and limits of AI outputs.</li><li>Cite primary sources, not AI platforms.</li><li>Never list AI tools as co-authors.</li><li>Acknowledge AI assistance appropriately.</li><li>Never present synthetic content as real without disclosure.</li></ul></div>
+   </div>
+   <div class="final-quote rep-quote"><span style="animation-delay:.3s">AI can assist you. It can inform you. It can support your decisions.</span><span style="animation-delay:1.6s">But it cannot take responsibility for them.</span><span class="last" style="animation-delay:3s">That remains human.</span></div>
+   <div class="center"><button class="btn ghost" id="again">${ILL.replay} Try again</button></div></div>`,
+  ()=>{$('#again').onclick=()=>location.reload();setTimeout(()=>SFX.complete(),3000)})}
 
 drawProgress();intro();
 </script>
