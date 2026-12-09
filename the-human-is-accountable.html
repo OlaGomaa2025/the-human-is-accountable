@@ -218,6 +218,45 @@ ul.learn li{margin:4px 0}
 .title-card{min-height:calc(100vh - 140px);display:flex;flex-direction:column;justify-content:center}
 .case-file{display:inline-block;margin-top:24px;padding:4px 10px;font-size:11px;border:1px solid var(--amber);color:var(--amber);border-radius:4px;letter-spacing:.2em}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* ---- fit-to-screen ---- */
+#stage{padding:72px 16px 16px;min-height:100vh}
+.scene h2{margin:2px 0 4px}
+.mission{margin:8px 0 4px;padding:10px 16px}
+.mission .goal{font-size:15px;margin-bottom:4px}
+.mission ol{font-size:13px}.mission ol li{margin:1px 0}
+.evgrid{margin-top:12px;gap:12px}
+.evcard{min-height:0;padding:12px 14px}
+.evcard .thumb{height:78px;margin:6px 0}
+.evcard .thumb svg{width:110px;height:72px}
+.evcard h3{font-size:15px;margin-bottom:2px}
+.scene .center.mt2{margin-top:14px}
+.modal .box{padding:18px 22px}
+.modal .docview{padding:10px 14px;margin:8px 0;font-size:13px}
+.modal .fake-photo{height:80px}
+.modal .opts{gap:6px;margin-top:6px}
+.modal .opt{padding:8px 12px;font-size:14px}
+.modal .qhead{margin-top:10px}.modal .qtext{font-size:15px}
+.modal .feedback{margin-top:8px;padding:10px 14px;font-size:13px}
+.modal .principle{margin-top:6px;padding:6px 10px;font-size:13px}
+.modal .mt{margin-top:10px}
+.rep{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 100px);justify-content:center}
+.rep-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.rep-score{display:flex;gap:18px;align-items:center}
+.rep-score .rank{font-family:"Playfair Display",serif;font-size:22px;color:var(--amber)}
+.rep-score .big{font-size:38px;font-weight:700}
+.rep-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+@media(max-width:820px){.rep-grid{grid-template-columns:1fr}}
+.rep-box{padding:14px 18px}
+.rep-box .mt-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.rrow{display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rrow:first-of-type{border-top:none}
+.rthumb svg{width:54px;height:36px;display:block}
+.rname{font-weight:600;font-size:14px}
+.rhum{font-size:13px;color:var(--peri-2)}
+.rchip{font-size:11px;padding:1px 8px;border-radius:99px;margin-left:6px;font-weight:600;white-space:nowrap}
+.rchip.ok{background:rgba(90,214,160,.2);color:var(--ok)}.rchip.part{background:rgba(245,176,65,.2);color:var(--amber)}.rchip.bad{background:rgba(255,122,122,.18);color:var(--bad)}
+.rep ul.learn{font-size:13px}.rep ul.learn li{margin:3px 0}
+.rep-quote{font-size:clamp(17px,2vw,22px);margin:4px auto}
 </style>
 </head>
 <body>
@@ -378,7 +417,7 @@ function inspect(i,cb){
     m.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));
     m.querySelector(`#v [data-v="${e.answer}"]`).classList.add('right');if(!vOk)m.querySelector(`#v [data-v="${verdict}"]`).classList.add('wrong');
     const rk=e.reasons.findIndex(r=>r[1]);m.querySelector(`#r [data-k="${rk}"]`).classList.add('right');if(!rOk)m.querySelector(`#r [data-k="${reason}"]`).classList.add('wrong');
-    let pts=(vOk?1:0)+(rOk?2:0);award('Transparency',pts,3,`${e.title}: ${vOk&&rOk?'correct ruling with sound reasoning':vOk?'right ruling, weak reasoning':rOk?'good reasoning, wrong label':'misjudged disclosure'}`,1);
+    let pts=(vOk?1:0)+(rOk?2:0);S.ex=S.ex||{};S.ex[i]=pts;award('Transparency',pts,3,`${e.title}: ${vOk&&rOk?'correct ruling with sound reasoning':vOk?'right ruling, weak reasoning':rOk?'good reasoning, wrong label':'misjudged disclosure'}`,1);
     const k=vOk&&rOk?'good':(vOk||rOk)?'part':'poor';(k==='good'?SFX.good:k==='part'?SFX.part:SFX.bad)();
     m.querySelector('#out').innerHTML=fb(k,k==='good'?`Sound ruling · +${pts}`:k==='part'?`Partly right · +${pts}`:'Reconsider · +0',vOk&&rOk?'You identified the problem and why it matters.':!vOk&&rOk?`Your reasoning is right, which points to <b>${e.answer}</b>.`:vOk?'Correct label, but the reasoning is what protects you next time. Reasoning earns most of the points.':`This disclosure is <b>${e.answer}</b>.`,e.principle);
     this.textContent='File ruling →';this.dataset.closing=1};
@@ -388,24 +427,20 @@ function inspect(i,cb){
 function report(){
   const [got,max]=S.cat.Transparency;const pct=max?Math.round(got/max*100):0;
   const rank=pct>=85?'Lead Investigator':pct>=65?'Senior Investigator':pct>=45?'Investigator':'Trainee Investigator';
-  const weak=S.log.filter(l=>!l.good),strong=S.log.filter(l=>l.good);
-  const chain=[
-   ['Exhibit A','Someone <b>captioned an AI-generated image</b> as a real event at the Turin campus.'],
-   ['Exhibit B','An author let AI write the first draft and <b>chose not to mention it</b>.'],
-   ['Exhibit C','An author <b>listed an AI tool as co-author</b> and cited it instead of the primary sources.'],
-   ['Exhibit D','One team <b>disclosed AI’s role, checked the facts and took responsibility</b>. That is what good looks like.']
-  ];
-  show(`<div class="kicker">Case #HIA-2026-014 · Closed</div><h2>Investigation Report</h2>
-   <div class="glass scenario"><div class="row" style="align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:13px">Investigator rating</div><div style="font-family:'Playfair Display',serif;font-size:30px;color:var(--amber)">${rank}</div></div><div class="center"><div style="font-size:42px;font-weight:700">${pct}%</div><div class="muted" style="font-size:12px">${got} / ${max} Insight</div></div></div>
-   <div class="row mt2" style="align-items:flex-start"><div style="flex:1;min-width:260px"><h3 style="color:var(--ok)">Strengths</h3><ul class="learn">${strong.map(l=>`<li>${l.note}</li>`).join('')||'<li>None yet. Replay to build these skills.</li>'}</ul></div>
-   <div style="flex:1;min-width:260px"><h3 style="color:var(--amber)">Areas requiring improvement</h3><ul class="learn">${weak.map(l=>`<li>${l.note}</li>`).join('')||'<li>No gaps identified. Excellent work.</li>'}</ul></div></div></div>
-   <h2 class="mt2">The Reveal</h2><p class="muted">The AI generated the content. Every disclosure decision was made by a <b>person</b>.</p>
-   <div class="chain">${chain.map((c,k)=>`<div class="glass link" style="animation-delay:${.4+k*.45}s"><span class="kicker" style="font-size:10px">${c[0]}</span><br>${c[1]}</div>`).join('')}</div>
-   <div class="glass scenario"><h3>Remember</h3><ul class="learn">
-   <li>Document and communicate AI use where relevant.</li><li>Explain the basis and limitations of AI-generated outputs.</li><li>Cite primary sources, not AI platforms.</li><li>Never list AI tools as co-authors.</li><li>Acknowledge AI assistance appropriately.</li><li>Never present synthetic text, images, audio or video as real without disclosure.</li></ul></div>
-   <div class="final-quote"><span style="animation-delay:.3s">AI can assist you.</span><span style="animation-delay:1.3s">It can inform you.</span><span style="animation-delay:2.3s">It can support your decisions.</span><span style="animation-delay:3.5s">But it cannot take responsibility for them.</span><span class="last" style="animation-delay:5s">That remains human.</span></div>
-   <div class="center"><button class="btn ghost" id="again">${ILL.replay} Reopen the case</button> <button class="btn ghost" id="print">${ILL.print} Print report</button></div>`,
-  ()=>{$('#again').onclick=()=>location.reload();$('#print').onclick=()=>print();setTimeout(()=>SFX.complete(),5000)})}
+  const human=['Someone captioned an AI image as a real event.','An author hid that AI wrote the first draft.','An author listed AI as co-author instead of citing sources.','A team disclosed AI’s role, fact-checked and took responsibility.'];
+  const rows=EV1.map((e,i)=>{const p=(S.ex||{})[i]??0;const st=p===3?['ok','Sound ruling']:p>0?['part','Partly right']:['bad','Missed'];
+    return `<div class="rrow"><div class="rthumb">${ILL[e.icon]}</div><div><div class="rname">${e.title.split('· ')[1]} <span class="rchip ${st[0]}">${st[1]} · ${p}/3</span></div><div class="rhum">${human[i]}</div></div></div>`}).join('');
+  show(`<div class="rep">
+   <div class="rep-head"><div><div class="kicker">Case #HIA-2026-014 · Closed</div><h2 style="margin:2px 0 0">Investigation Report</h2></div>
+     <div class="rep-score"><div><div class="muted" style="font-size:12px">Investigator rating</div><div class="rank">${rank}</div></div><div class="big">${pct}%</div></div></div>
+   <div class="rep-grid">
+     <div class="glass rep-box"><div class="mt-title">The reveal: every disclosure was a human decision</div>${rows}</div>
+     <div class="glass rep-box"><div class="mt-title">Remember</div><ul class="learn" style="margin-top:4px">
+       <li>Document and communicate AI use where relevant.</li><li>Explain the basis and limits of AI outputs.</li><li>Cite primary sources, not AI platforms.</li><li>Never list AI tools as co-authors.</li><li>Acknowledge AI assistance appropriately.</li><li>Never present synthetic content as real without disclosure.</li></ul></div>
+   </div>
+   <div class="final-quote rep-quote"><span style="animation-delay:.3s">AI can assist you. It can inform you. It can support your decisions.</span><span style="animation-delay:1.6s">But it cannot take responsibility for them.</span><span class="last" style="animation-delay:3s">That remains human.</span></div>
+   <div class="center"><button class="btn ghost" id="again">${ILL.replay} Reopen the case</button></div></div>`,
+  ()=>{$('#again').onclick=()=>location.reload();setTimeout(()=>SFX.complete(),3000)})}
 
 drawProgress();intro();
 </script>
